@@ -8,7 +8,8 @@ export async function GET() {
     const supabase = await createClient()
     const { error } = await supabase.from('profiles').select('id').limit(1)
 
-    if (error) {
+    // PostgreSQL 42501 means the DB evaluated the query and rejected anon table access.
+    if (error && error.code !== '42501') {
       return NextResponse.json(
         { status: 'error', error: error.message },
         { status: 500 }
